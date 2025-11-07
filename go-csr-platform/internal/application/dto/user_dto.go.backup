@@ -1,0 +1,98 @@
+package dto
+
+import (
+	"time"
+
+	"go-csr-platform/internal/domain/models"
+	"github.com/google/uuid"
+)
+
+// LoginRequest represents a login request
+type LoginRequest struct {
+	Email    string `json:"email" binding:"required,email"`
+	Password string `json:"password" binding:"required,min=6"`
+}
+
+// LoginResponse represents a login response
+type LoginResponse struct {
+	User         *UserResponse `json:"user"`
+	Token        string        `json:"token"`
+	RefreshToken string        `json:"refresh_token"`
+	ExpiresAt    time.Time     `json:"expires_at"`
+}
+
+// UserResponse represents a user response
+type UserResponse struct {
+	ID              uuid.UUID       `json:"id"`
+	Name            string          `json:"name"`
+	Email           string          `json:"email"`
+	EmployeeID      *string         `json:"employee_id"`
+	Department      *string         `json:"department"`
+	Position        *string         `json:"position"`
+	Role            models.UserRole `json:"role"`
+	IsActive        bool            `json:"is_active"`
+	Phone           *string         `json:"phone"`
+	Bio             *string         `json:"bio"`
+	Avatar          *string         `json:"avatar"`
+	AvatarURL       string          `json:"avatar_url"`
+	TotalDonated    float64         `json:"total_donated"`
+	CampaignsCount  int64           `json:"campaigns_count"`
+	LastLoginAt     *time.Time      `json:"last_login_at"`
+	CreatedAt       time.Time       `json:"created_at"`
+}
+
+// CreateUserRequest represents a request to create a user
+type CreateUserRequest struct {
+	Name       string          `json:"name" binding:"required,min=2,max=100"`
+	Email      string          `json:"email" binding:"required,email"`
+	Password   string          `json:"password" binding:"required,min=6"`
+	EmployeeID *string         `json:"employee_id" binding:"omitempty,min=3,max=50"`
+	Department *string         `json:"department" binding:"omitempty,max=100"`
+	Position   *string         `json:"position" binding:"omitempty,max=100"`
+	Role       models.UserRole `json:"role" binding:"omitempty,oneof=user admin super_admin"`
+	Phone      *string         `json:"phone" binding:"omitempty,max=20"`
+	Bio        *string         `json:"bio" binding:"omitempty,max=500"`
+}
+
+// UpdateUserRequest represents a request to update a user
+type UpdateUserRequest struct {
+	Name       *string `json:"name" binding:"omitempty,min=2,max=100"`
+	Email      *string `json:"email" binding:"omitempty,email"`
+	EmployeeID *string `json:"employee_id" binding:"omitempty,min=3,max=50"`
+	Department *string `json:"department" binding:"omitempty,max=100"`
+	Position   *string `json:"position" binding:"omitempty,max=100"`
+	Phone      *string `json:"phone" binding:"omitempty,max=20"`
+	Bio        *string `json:"bio" binding:"omitempty,max=500"`
+	Avatar     *string `json:"avatar" binding:"omitempty,url"`
+}
+
+// UserListResponse represents a paginated list of users
+type UserListResponse struct {
+	Data       []*UserResponse `json:"data"`
+	Total      int64           `json:"total"`
+	Page       int             `json:"page"`
+	PerPage    int             `json:"per_page"`
+	TotalPages int             `json:"total_pages"`
+}
+
+// ToUserResponse converts a User model to UserResponse DTO
+func ToUserResponse(user *models.User) *UserResponse {
+	return &UserResponse{
+		ID:              user.ID,
+		Name:            user.Name,
+		Email:           user.Email,
+		EmployeeID:      user.EmployeeID,
+		Department:      user.Department,
+		Position:        user.Position,
+		Role:            user.Role,
+		IsActive:        user.IsActive,
+		Phone:           user.Phone,
+		Bio:             user.Bio,
+		Avatar:          user.Avatar,
+		AvatarURL:       user.GetAvatarURL(),
+		TotalDonated:    user.TotalDonated,
+		CampaignsCount:  user.CampaignsCount,
+		LastLoginAt:     user.LastLoginAt,
+		CreatedAt:       user.CreatedAt,
+	}
+}

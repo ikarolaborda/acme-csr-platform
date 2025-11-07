@@ -1,27 +1,88 @@
+# Build artifacts and documentation (excluded from VCS)
+.build-artifacts/
+
+# Go Backend
+go-csr-platform/main
+go-csr-platform/tmp_*
+go-csr-platform/.env
+go-csr-platform/coverage.out
+go-csr-platform/coverage.html
+
+# Vue Frontend
+vue-csr-frontend/dist/
+vue-csr-frontend/node_modules/
+vue-csr-frontend/.env
+vue-csr-frontend/.env.local
+vue-csr-frontend/.env.*.local
+vue-csr-frontend/cypress/videos/
+vue-csr-frontend/cypress/screenshots/
+
+# Docker
+.docker-data/
+volumes/
+
+# Database
+*.sql
+backups/
+
+# Logs
 *.log
+logs/
+
+# Temporary files
+tmp_*
+.tmp/
+temp/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
 .DS_Store
-.env
-.env.backup
-.env.production
-.phpactor.json
-.phpunit.result.cache
-/.fleet
-/.idea
-/.nova
-/.phpunit.cache
-/.vscode
-/.zed
-/auth.json
-/node_modules
-/public/build
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
-/vendor
-Homestead.json
-Homestead.yaml
-npm-debug.log
+.AppleDouble
+.LSOverride
+
+# Windows
 Thumbs.db
-yarn-error.log
-developmentdocs/
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# SSL certificates
+*.pem
+*.key
+*.crt
+
+# Uploads and storage
+uploads/
+storage/
+
+# Test artifacts
+coverage/
+.nyc_output/
+junit.xml
+
+# Package managers
+node_modules/
+vendor/
+
+# Compiled binaries
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Dependencies
+go.sum.bak
+package-lock.json.bak

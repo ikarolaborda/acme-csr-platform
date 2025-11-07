@@ -1,0 +1,420 @@
+# GraphQL Schema for ACME CSR Platform
+
+scalar Time
+scalar UUID
+
+# User Types
+type User {
+  id: UUID!
+  name: String!
+  email: String!
+  employeeId: String
+  department: String
+  position: String
+  role: UserRole!
+  isActive: Boolean!
+  phone: String
+  bio: String
+  avatar: String
+  avatarUrl: String!
+  totalDonated: Float!
+  campaignsCount: Int!
+  lastLoginAt: Time
+  createdAt: Time!
+  
+  # Relations
+  campaigns(limit: Int, offset: Int): [Campaign!]!
+  donations(limit: Int, offset: Int): [Donation!]!
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+# Campaign Types
+type Campaign {
+  id: UUID!
+  title: String!
+  slug: String!
+  description: String!
+  shortDescription: String
+  category: CampaignCategory!
+  goalAmount: Float!
+  currentAmount: Float!
+  donorsCount: Int!
+  startDate: Time!
+  endDate: Time!
+  status: CampaignStatus!
+  featuredImage: String
+  images: [String!]!
+  documents: [String!]!
+  isFeatured: Boolean!
+  viewsCount: Int!
+  impactDescription: String
+  milestones: [Milestone!]!
+  progressPercentage: Float!
+  daysRemaining: Int!
+  isActive: Boolean!
+  approvedAt: Time
+  createdAt: Time!
+  updatedAt: Time!
+  
+  # Relations
+  user: User!
+  approver: User
+  donations(limit: Int, offset: Int): [Donation!]!
+}
+
+enum CampaignCategory {
+  ENVIRONMENT
+  EDUCATION
+  HEALTH
+  COMMUNITY
+  DISASTER_RELIEF
+  POVERTY
+  OTHER
+}
+
+enum CampaignStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+type Milestone {
+  id: Int!
+  title: String!
+  description: String!
+  amount: Float!
+  achieved: Boolean!
+  achievedAt: Time
+}
+
+# Donation Types
+type Donation {
+  id: UUID!
+  donationNumber: String!
+  amount: Float!
+  currency: String!
+  status: DonationStatus!
+  paymentMethod: PaymentMethod
+  transactionId: String
+  isAnonymous: Boolean!
+  message: String
+  paidAt: Time
+  createdAt: Time!
+  
+  # Relations
+  user: User!
+  campaign: Campaign!
+}
+
+enum DonationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  DEBIT_CARD
+  PAYPAL
+  BANK_TRANSFER
+  MOCK
+}
+
+# Analytics Types
+type DashboardStats {
+  totalUsers: Int!
+  activeUsers: Int!
+  totalCampaigns: Int!
+  activeCampaigns: Int!
+  pendingCampaigns: Int!
+  totalDonations: Int!
+  totalRaised: Float!
+  averageDonation: Float!
+  growthRate: Float!
+}
+
+type CampaignAnalytics {
+  campaign: Campaign!
+  donationsByDay: [DonationStat!]!
+  donorsByDepartment: [DepartmentStat!]!
+  averageDonation: Float!
+  conversionRate: Float!
+  peakDonationHour: Int!
+}
+
+type DonationStat {
+  date: String!
+  amount: Float!
+  count: Int!
+}
+
+type DepartmentStat {
+  department: String!
+  donorCount: Int!
+  totalAmount: Float!
+}
+
+# Real-time Types
+type ActivityFeed {
+  id: String!
+  type: String!
+  message: String!
+  userId: UUID!
+  userName: String!
+  timestamp: Time!
+  metadata: String
+}
+
+# Input Types
+input CreateCampaignInput {
+  title: String!
+  description: String!
+  shortDescription: String
+  category: CampaignCategory!
+  goalAmount: Float!
+  startDate: Time!
+  endDate: Time!
+  featuredImage: String
+  images: [String!]
+  documents: [String!]
+  impactDescription: String
+  milestones: [MilestoneInput!]
+}
+
+input UpdateCampaignInput {
+  title: String
+  description: String
+  shortDescription: String
+  category: CampaignCategory
+  goalAmount: Float
+  startDate: Time
+  endDate: Time
+  featuredImage: String
+  images: [String!]
+  documents: [String!]
+  impactDescription: String
+  milestones: [MilestoneInput!]
+}
+
+input MilestoneInput {
+  title: String!
+  description: String!
+  amount: Float!
+}
+
+input CreateDonationInput {
+  campaignId: UUID!
+  amount: Float!
+  currency: String!
+  paymentMethod: PaymentMethod!
+  isAnonymous: Boolean!
+  message: String
+}
+
+input CampaignFilters {
+  category: CampaignCategory
+  status: CampaignStatus
+  search: String
+  userId: UUID
+  isFeatured: Boolean
+  minAmount: Float
+  maxAmount: Float
+}
+
+input PaginationInput {
+  limit: Int
+  offset: Int
+}
+
+# Root Types
+type Query {
+  # User queries
+  me: User
+  user(id: UUID!): User
+  users(filters: UserFilters, pagination: PaginationInput): UserConnection!
+  
+  # Campaign queries
+  campaign(id: UUID): Campaign
+  campaignBySlug(slug: String!): Campaign
+  campaigns(filters: CampaignFilters, pagination: PaginationInput): CampaignConnection!
+  featuredCampaigns(limit: Int): [Campaign!]!
+  trendingCampaigns(limit: Int): [Campaign!]!
+  endingSoonCampaigns(days: Int, limit: Int): [Campaign!]!
+  
+  # Donation queries
+  donation(id: UUID!): Donation
+  donations(filters: DonationFilters, pagination: PaginationInput): DonationConnection!
+  userDonations(userId: UUID!, pagination: PaginationInput): [Donation!]!
+  campaignDonations(campaignId: UUID!, pagination: PaginationInput): [Donation!]!
+  
+  # Analytics queries (Admin only)
+  dashboardStats(period: String): DashboardStats!
+  campaignAnalytics(campaignId: UUID!): CampaignAnalytics!
+  topDonors(limit: Int): [User!]!
+  recentActivity(limit: Int): [ActivityFeed!]!
+  
+  # Search
+  searchCampaigns(query: String!, limit: Int): [Campaign!]!
+  searchUsers(query: String!, limit: Int): [User!]!
+}
+
+type Mutation {
+  # Authentication
+  login(email: String!, password: String!): AuthPayload!
+  register(input: RegisterInput!): AuthPayload!
+  refreshToken: AuthPayload!
+  
+  # Campaign mutations
+  createCampaign(input: CreateCampaignInput!): Campaign!
+  updateCampaign(id: UUID!, input: UpdateCampaignInput!): Campaign!
+  deleteCampaign(id: UUID!): Boolean!
+  approveCampaign(id: UUID!): Campaign!
+  rejectCampaign(id: UUID!, reason: String!): Campaign!
+  
+  # Donation mutations
+  createDonation(input: CreateDonationInput!): Donation!
+  
+  # File uploads
+  uploadFile(file: Upload!, type: FileType!): FileUploadResult!
+  uploadMultipleFiles(files: [Upload!]!, type: FileType!): [FileUploadResult!]!
+  
+  # Admin mutations
+  updateUserRole(userId: UUID!, role: UserRole!): User!
+  deactivateUser(userId: UUID!): User!
+  activateUser(userId: UUID!): User!
+}
+
+type Subscription {
+  # Real-time updates
+  campaignUpdated(campaignId: UUID): Campaign!
+  donationCreated(campaignId: UUID): Donation!
+  activityFeed: ActivityFeed!
+  
+  # User-specific updates
+  userNotifications(userId: UUID!): Notification!
+  
+  # Admin-specific updates
+  pendingCampaigns: Campaign!
+  systemAlerts: SystemAlert!
+}
+
+# Connection Types for Pagination
+type UserConnection {
+  edges: [UserEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type UserEdge {
+  node: User!
+  cursor: String!
+}
+
+type CampaignConnection {
+  edges: [CampaignEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type CampaignEdge {
+  node: Campaign!
+  cursor: String!
+}
+
+type DonationConnection {
+  edges: [DonationEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type DonationEdge {
+  node: Donation!
+  cursor: String!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  endCursor: String
+}
+
+# Additional Types
+type AuthPayload {
+  token: String!
+  refreshToken: String!
+  expiresAt: Time!
+  user: User!
+}
+
+input RegisterInput {
+  name: String!
+  email: String!
+  password: String!
+  employeeId: String
+  department: String
+  position: String
+  phone: String
+  bio: String
+}
+
+input UserFilters {
+  search: String
+  role: UserRole
+  department: String
+  isActive: Boolean
+}
+
+input DonationFilters {
+  userId: UUID
+  campaignId: UUID
+  status: DonationStatus
+  isAnonymous: Boolean
+  minAmount: Float
+  maxAmount: Float
+}
+
+type FileUploadResult {
+  id: String!
+  originalName: String!
+  filename: String!
+  url: String!
+  size: Int!
+  contentType: String!
+  uploadedAt: Time!
+}
+
+enum FileType {
+  IMAGE
+  DOCUMENT
+  VIDEO
+  OTHER
+}
+
+scalar Upload
+
+type Notification {
+  id: String!
+  title: String!
+  message: String!
+  type: String!
+  userId: UUID!
+  read: Boolean!
+  createdAt: Time!
+}
+
+type SystemAlert {
+  id: String!
+  level: String!
+  message: String!
+  timestamp: Time!
+}
